@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#081A33">
+<title>EFS Facilities Services</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23ffffff'/%3E%3Ctext x='34' y='64' text-anchor='middle' font-family='Arial Black' font-weight='900' font-size='40' fill='%230B2242'%3EEFS%3C/text%3E%3Cpolygon points='67,22 90,50 67,78' fill='%23C6D92E'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0B2242;--lime:#C6D92E;--lime-soft:#ECF4D2;--gray-soft:#F1F4F8;--green-soft:#E7F5E9;--green-border:#4FA862;--red-soft:#FDE8E8;--red:#D93025;--amber-soft:#FFF4D6;--amber:#8A5E00;--bg:#F6F8FC;--text:#0B2242;--muted:#6B7A90;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;font-family:'Cairo',Arial,sans-serif;background:#DCE3EE;color:var(--text)}
+body{display:flex;justify-content:center;min-height:100vh}
+.app{width:100%;max-width:430px;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;box-shadow:0 0 40px rgba(11,34,66,.22);overflow:hidden}
+.hidden{display:none!important}
+input,select,textarea,button{font-family:'Cairo',Arial,sans-serif}
+
+#loginScreen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 20% 10%,#163C73 0%,#081A33 55%,#040E1E 100%);padding:20px}
+.logo-badge{background:#fff;border-radius:18px;padding:12px 20px;cursor:pointer;box-shadow:0 16px 38px rgba(0,0,0,.42);margin-bottom:14px}
+.logo-badge svg{width:200px;height:auto;display:block}
+.login-tagline{display:flex;align-items:center;gap:8px;color:#BBD1EF;font-size:12px;font-weight:700;margin-bottom:20px}
+.login-tagline i{width:6px;height:6px;border-radius:50%;background:var(--lime)}
+.login-card-wrap{background:rgba(255,255,255,.95);border-radius:28px;padding:24px 20px;width:100%;max-width:400px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.login-title{text-align:center;font-size:24px;font-weight:900;color:var(--navy);margin:0 0 6px}
+.login-subtitle{text-align:center;font-size:12.5px;font-weight:700;color:var(--muted);margin:0 0 20px}
+.field{position:relative;margin-bottom:14px}
+.field select,.field input{width:100%;height:58px;border-radius:16px;border:1.5px solid #CFDBEB;background:#F9FBFD;padding:0 16px;font-size:16px;font-weight:800;color:var(--navy);outline:none}
+.field select:focus,.field input:focus{border-color:var(--lime);box-shadow:0 0 0 4px rgba(198,217,46,.28)}
+.btn-lime{width:100%;height:58px;border-radius:16px;border:none;background:linear-gradient(135deg,#D9EE3B,#C6D92E 45%,#A8BC16);color:var(--navy);font-size:19px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+.btn-lime:active{transform:scale(.975)}
+.login-err{background:var(--red-soft);color:var(--red);padding:10px 14px;border-radius:12px;font-size:13px;font-weight:800;margin-bottom:12px;text-align:center}
+
+.topbar{background:var(--navy);color:#fff;padding:14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:25;border-radius:0 0 16px 16px}
+.topbar-group{display:flex;align-items:center;gap:8px}
+.topbar .logo-badge{padding:4px 8px;border-radius:10px;margin:0}
+.topbar .logo-badge svg{width:88px;height:auto}
+.role-pill{background:var(--lime);color:var(--navy);font-size:11.5px;font-weight:900;padding:6px 12px;border-radius:999px}
+.icon-btn{width:37px;height:37px;border-radius:11px;border:none;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font-weight:900;font-size:12px}
+
+.content{flex:1;padding:16px 14px 110px;overflow-y:auto}
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.head-row h1{margin:0;font-size:21px;font-weight:900;color:var(--navy)}
+.btn-outline{display:flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #C8D3E2;color:var(--navy);font-size:12.5px;font-weight:800;padding:8px 12px;border-radius:13px;cursor:pointer}
+
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:15px}
+.stat-card{border-radius:20px;padding:14px 13px;display:flex;align-items:center;justify-content:space-between;min-height:92px}
+.stat-card.done{background:var(--lime-soft)}
+.stat-card.remain{background:var(--gray-soft)}
+.stat-card .lbl{font-size:13px;font-weight:800;color:#364A66;margin-bottom:3px}
+.stat-card .num{font-size:30px;font-weight:900;color:var(--navy)}
+
+.floor-card{background:#fff;border-radius:22px;padding:15px;margin-bottom:13px;border:1px solid #EDF1F7;box-shadow:0 4px 18px rgba(11,34,66,.06)}
+.floor-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.floor-title{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:900;color:var(--navy)}
+.chev-btn{width:33px;height:33px;border-radius:10px;border:none;background:#F1F4F8;color:var(--navy);cursor:pointer}
+.floor-body{margin-top:12px;padding-top:12px;border-top:1px solid #EDF1F7}
+.pill-row{display:flex;gap:7px;overflow-x:auto;padding-bottom:8px;margin-bottom:9px}
+.pill{border:1.5px solid #D6DFEA;background:#F8FAFD;color:var(--navy);font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;white-space:nowrap;cursor:pointer}
+.pill.active{background:var(--navy);color:#fff}
+.photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:10px}
+.photo-box{border-radius:16px;height:115px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;position:relative;overflow:hidden;font-size:14px;font-weight:900;color:var(--navy);border:1.5px solid #D5DFEB;background:#F3F6FA}
+.photo-box.after{background:var(--green-soft);border-color:var(--green-border)}
+.photo-box img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.note-input{width:100%;height:44px;border-radius:12px;border:1px solid #DCE3EE;background:#FAFCFF;padding:0 12px;font-size:16px;font-weight:600;margin-bottom:10px;outline:none;color:var(--navy)}
+.action-row{display:flex;gap:8px}
+.action-row .btn-lime{flex:1;height:48px;font-size:15px}
+.btn-navy{flex:1;height:48px;border-radius:14px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);font-size:14px;font-weight:900;cursor:pointer}
+
+.badge-need,.badge-done,.badge-prog{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;padding:5px 11px;border-radius:999px;margin-top:8px}
+.badge-need{background:var(--red-soft);color:var(--red)}
+.badge-done{background:var(--green-soft);color:#227438}
+.badge-prog{background:var(--amber-soft);color:var(--amber)}
+
+.hourly-banner{background:linear-gradient(135deg,#0B2242,#163C73);color:#fff;border-radius:20px;padding:14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hourly-banner.due{background:linear-gradient(135deg,#8A5E00,#C28A00)}
+.hourly-info b{display:block;font-size:14px;font-weight:900}
+.hourly-info span{font-size:11.5px;opacity:.85;font-weight:700}
+.hourly-timer{font-size:22px;font-weight:900;color:var(--lime);direction:ltr}
+.hourly-check-btn{background:var(--lime);color:var(--navy);border:none;border-radius:12px;padding:9px 13px;font-size:12.5px;font-weight:900;cursor:pointer}
+
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;margin:0 auto;width:100%;max-width:430px;background:var(--navy);display:grid;grid-template-columns:repeat(5,1fr);padding:9px 8px 12px;border-radius:22px 22px 0 0;z-index:30}
+.nav-item{background:transparent;border:none;color:rgba(255,255,255,.75);font-size:10.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:14px;cursor:pointer}
+.nav-item.active{background:var(--lime);color:var(--navy);font-weight:900}
+
+.panel-card{background:#fff;border-radius:20px;padding:15px;margin-bottom:13px;border:1px solid #EDF1F7}
+.panel-card h3{margin:0 0 12px;font-size:16px;font-weight:900;color:var(--navy)}
+.req-card{background:#fff;border-radius:18px;padding:14px;margin-bottom:11px;border:1px solid #EDF1F7}
+.req-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.badge-open{background:#FFF4D6;color:#8A5E00;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800}
+.badge-prog2{background:#E0ECFF;color:#1D4E9E;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800}
+.badge-fixed{background:var(--green-soft);color:#227438;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800}
+.small-btn{border:none;background:var(--navy);color:#fff;font-size:12px;font-weight:800;padding:8px 12px;border-radius:10px;cursor:pointer}
+.small-btn.lime{background:var(--lime);color:var(--navy)}
+.small-btn.red{background:var(--red-soft);color:var(--red)}
+.staff-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid #EEF2F7}
+.staff-info b{display:block;font-size:14px;color:var(--navy)}
+.staff-info span{font-size:11.5px;color:var(--muted);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{background:#F1F5FA;color:#334966;font-size:11px;font-weight:700;padding:4px 9px;border-radius:8px;cursor:pointer}
+.chip.sel{background:var(--lime);color:var(--navy);font-weight:900}
+.form-row{margin-bottom:11px}
+.form-row label{display:block;font-size:12px;font-weight:800;color:#3C506D;margin-bottom:5px}
+.form-row input,.form-row select,.form-row textarea{width:100%;border-radius:12px;border:1.5px solid #D6DFEA;background:#F9FBFD;padding:10px 12px;font-size:16px;font-weight:700;color:var(--navy);outline:none}
+.modal-back{position:fixed;inset:0;background:rgba(11,34,66,.55);z-index:80;display:flex;align-items:flex-end;justify-content:center}
+.modal{width:100%;max-width:430px;background:#fff;border-radius:24px 24px 0 0;padding:20px 18px 24px;max-height:90vh;overflow-y:auto}
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{background:#1F7A3E}.toast.err{background:#B92B27}
+.empty{text-align:center;color:var(--muted);font-size:13px;font-weight:700;padding:18px 8px}
+.handover-item{border:1.5px solid #F0D58C;background:#FFFDF5;border-radius:16px;padding:12px;margin-bottom:10px}
+
+.points-hero{background:linear-gradient(135deg,#0B2242,#163C73 60%,#0B2242);border-radius:22px;padding:20px;color:#fff;text-align:center;margin-bottom:14px}
+.points-hero .big{font-size:52px;font-weight:900;color:var(--lime);direction:ltr}
+.points-hero .of{font-size:15px;font-weight:800;opacity:.8}
+.points-hero .lbl{font-size:13px;font-weight:800;opacity:.9}
+.points-bar{height:10px;border-radius:999px;background:rgba(255,255,255,.18);margin-top:12px;overflow:hidden}
+.points-bar>i{display:block;height:100%;background:linear-gradient(90deg,#C6D92E,#D7EB3A)}
+.point-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #EEF2F7}
+.point-row .rank{width:30px;height:30px;border-radius:10px;background:var(--lime-soft);color:var(--navy);font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.point-row .nm{flex:1;font-size:14px;font-weight:800;color:var(--navy)}
+.point-row .pts{font-size:20px;font-weight:900;color:var(--navy);direction:ltr}
+
+.report-print{position:fixed;inset:0;background:#fff;z-index:200;overflow-y:auto;padding:20px;display:none}
+.report-print.show{display:block}
+.report-print .print-header{text-align:center;margin-bottom:20px;border-bottom:2px solid var(--navy);padding-bottom:10px}
+.report-print .emp-block{border:1px solid #ddd;border-radius:12px;padding:12px;margin-bottom:12px;page-break-inside:avoid}
+.report-print .emp-block h2{margin:0 0 8px;color:var(--navy);font-size:16px}
+.report-print .pts-badge{background:var(--lime);color:var(--navy);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:900}
+.report-print .task-line{padding:5px 0;border-bottom:1px solid #f0f0f0;font-size:12px}
+@media print{
+  .app,.topbar,.bottom-nav,.report-print .print-actions{display:none!important}
+  body{background:#fff!important}
+  .report-print{position:static;padding:0;display:block!important;z-index:auto}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="efsBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#195899"/><stop offset="45%" stop-color="#0A356B"/><stop offset="100%" stop-color="#031A3B"/>
+    </linearGradient>
+    <linearGradient id="efsGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D7F03B"/><stop offset="55%" stop-color="#B5CE1E"/><stop offset="100%" stop-color="#8FA90E"/>
+    </linearGradient>
+    <linearGradient id="efsSilver" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F1F4F8"/><stop offset="55%" stop-color="#C2CAD4"/><stop offset="100%" stop-color="#8E99A8"/>
+    </linearGradient>
+    <g id="efs-official-logo">
+      <path d="M44,24 H116 V42 H66 V51.5 H105 V68.5 H66 V78 H116 V96 H44 Z" fill="url(#efsBlue)"/>
+      <path d="M126,24 H197 V42 H148 V53 H188 V70.5 H148 V96 H126 Z" fill="url(#efsBlue)"/>
+      <path d="M275,44 C273,29 258,22 237,22 C213,22 201,32 201,46 C201,61 215,67 238,72 C252,75 258,77.5 258,83.5 C258,88.5 250,91 238,91 C225,91 216,87 214,79 H192 C193,94 208,100 237,100 C263,100 279,90 279,76 C279,61 265,55 241,50 C227,47 221,44.5 221,39 C221,34.5 228,32 239,32 C250,32 257,35.5 259,44 Z" fill="url(#efsBlue)"/>
+      <polygon points="294,21 319,60.5 294,100" fill="url(#efsBlue)"/>
+      <polygon points="296.5,24 321,60.5 296.5,97" fill="#ffffff" opacity=".92"/>
+      <polygon points="296,21 318.5,60.5 296,100" fill="url(#efsBlue)"/>
+      <polygon points="303,19 389,60.5 325,60.5" fill="url(#efsGreen)"/>
+      <polygon points="325,62.5 389,60.5 304,102" fill="url(#efsSilver)"/>
+      <text x="220" y="122" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="16.2" fill="#0B2242" textLength="204" lengthAdjust="spacing">FACILITIES SERVICES</text>
+    </g>
+  </defs>
+</svg>
+
+<div class="app">
+  <section id="loginScreen">
+    <div class="logo-badge" id="logoTrigger"><svg viewBox="0 0 440 138"><use href="#efs-official-logo"/></svg></div>
+    <div class="login-tagline"><i></i><span>إدارة النظافة • الصيانة • تشغيل المرافق</span><i></i></div>
+    <div class="login-card-wrap">
+      <h2 class="login-title">نظام العمليات</h2>
+      <div class="login-subtitle">سجّل دخولك لمتابعة عمليات اليوم</div>
+      <div id="loginErr" class="login-err hidden"></div>
+      <div id="staffLoginBox">
+        <div class="field"><select id="staffSelect"></select></div>
+        <div class="field"><input id="pinInput" type="password" inputmode="numeric" placeholder="رقم PIN"></div>
+        <button class="btn-lime" id="loginBtn">دخول ←</button>
+      </div>
+      <div id="adminLoginBox" class="hidden">
+        <div class="field"><input id="adminPinInput" type="password" inputmode="numeric" placeholder="PIN المسؤول 👑"></div>
+        <button class="btn-lime" id="adminLoginBtn">دخول المسؤول 👑</button>
+        <button class="small-btn" style="width:100%;margin-top:10px;background:#EEF2F7;color:var(--navy)" id="backStaffBtn">رجوع لدخول الموظفين</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="appScreen" class="hidden" style="display:flex;flex-direction:column;min-height:100vh">
+    <header class="topbar">
+      <div class="topbar-group">
+        <div class="logo-badge"><svg viewBox="0 0 440 138"><use href="#efs-official-logo"/></svg></div>
+        <span class="role-pill" id="rolePill">المدير الرئيسي</span>
+      </div>
+      <div class="topbar-group">
+        <button class="icon-btn" id="logoutBtn">خروج</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div id="tab-clean">
+        <div class="head-row"><h1>عمليات اليوم</h1><button class="btn-outline" id="manageTeamBtn">إدارة الفريق</button></div>
+
+        <div id="hourlyBanner" class="hourly-banner hidden">
+          <div class="hourly-info"><b>تشييك الحمامات كل نصف ساعة</b><span id="hourlySub">اضغط الزر لتصوير الحمام الآن</span></div>
+          <div class="hourly-timer" id="hourlyTimer">30:00</div>
+          <button class="hourly-check-btn" id="hourlyCheckBtn">تصوير</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card done"><div><div class="lbl">تم التنظيف</div><div class="num" id="statDone">0</div></div></div>
+          <div class="stat-card remain"><div><div class="lbl">متبقي</div><div class="num" id="statRemain">0</div></div></div>
+        </div>
+        <div id="floorsContainer"></div>
+      </div>
+
+      <div id="tab-handover" class="hidden">
+        <div class="head-row"><h1>التسليم المسائي</h1></div>
+        <div class="panel-card"><h3>عمليات مرحّلة ⏳</h3><div id="pendingHandoversList"></div></div>
+        <div class="panel-card"><h3>الطوابق المتبقية</h3><div id="handoverRemainList"></div></div>
+        <div class="panel-card"><h3>ملاحظة تسليم</h3><textarea id="handoverNoteInput" style="width:100%;min-height:80px;border-radius:12px;border:1px solid #D6DFEA;padding:10px"></textarea><button class="btn-lime" style="height:48px;font-size:15px" id="saveHandoverBtn">حفظ الملاحظة</button></div>
+        <div class="panel-card"><h3>سجل عمليات اليوم</h3><div id="todayOpsList"></div></div>
+      </div>
+
+      <div id="tab-reqs" class="hidden">
+        <div class="head-row"><h1>الصيانة</h1></div>
+        <div class="panel-card" id="newReqCard">
+          <h3>إنشاء طلب صيانة</h3>
+          <div class="form-row"><label>الطابق</label><select id="reqFloor"></select></div>
+          <div class="form-row"><label>وصف المشكلة</label><textarea id="reqProblem"></textarea></div>
+          <button class="btn-lime" style="height:48px;font-size:15px" id="createReqBtn">إرسال</button>
+        </div>
+        <div id="reqsList"></div>
+      </div>
+
+      <div id="tab-points" class="hidden">
+        <div class="head-row"><h1>النقاط</h1><button class="btn-outline" id="refreshPointsBtn">🔄</button></div>
+        <div id="pointsHero"></div>
+        <div class="report-card" id="pointsListCard"></div>
+        <div class="panel-card" id="pdfCard">
+          <h3>تقرير PDF</h3>
+          <button class="btn-lime" style="height:50px;font-size:15px" id="pdfReportBtn">📄 تحميل PDF</button>
+        </div>
+      </div>
+
+      <div id="tab-team" class="hidden">
+        <div class="head-row"><h1>الفريق</h1><button class="btn-outline" id="addStaffBtn" style="display:none">+ إضافة موظف</button></div>
+        <div id="teamList"></div>
+        <div class="panel-card" id="settingsCard" style="display:none">
+          <h3>إعدادات الموقع</h3>
+          <div class="form-row"><label>الطوابق (كل سطر طابق)</label><textarea id="floorsInput" style="min-height:110px"></textarea></div>
+          <button class="btn-lime" style="height:48px;font-size:15px" id="saveSettingsBtn">حفظ الإعدادات</button>
+        </div>
+      </div>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="clean">النظافة</button>
+      <button class="nav-item" data-tab="handover">التسليم</button>
+      <button class="nav-item" data-tab="reqs">الصيانة</button>
+      <button class="nav-item" data-tab="points">النقاط</button>
+      <button class="nav-item" data-tab="team">الفريق</button>
+    </nav>
+  </section>
+
+  <div id="modalBack" class="modal-back hidden"><div class="modal" id="modalBox"></div></div>
+  <div id="toast" class="toast"></div>
+
+  <div class="report-print" id="reportPrint">
+    <div class="print-actions" style="text-align:center;padding:10px 0;border-bottom:1px solid #eee;margin-bottom:10px">
+      <button class="btn-lime" style="height:44px;width:auto;padding:0 20px;font-size:14px" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+      <button class="small-btn" style="height:44px;padding:0 18px;background:#EEF2F7;color:var(--navy)" id="closePrintBtn">إغلاق</button>
+    </div>
+    <div class="print-header"><h1>EFS Facilities Services</h1><p>تقرير مهام الموظفين وتقييم النقاط - <span id="printMonth"></span></p></div>
+    <div id="printBody"></div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://sgbucofultslhjtejhmt.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_3wtMHCDWwTKpg_DP-zDTyA_vdXKMKGN";
+const FALLBACK_STAFF = [
+  { id: 1, name: 'شهد', role: 'cleaner', pin: '1234' },
+  { id: 2, name: 'فتحي', role: 'cleaner', pin: '1234' },
+  { id: 3, name: 'معاذ', role: 'cleaner', pin: '1234' },
+  { id: 4, name: 'محمد', role: 'cleaner', pin: '1234' },
+  { id: 5, name: 'عبدالرحمن', role: 'evening', pin: '1234' },
+  { id: 8, name: 'احمد عاشور', role: 'ops_manager', pin: '1234' }
+];
+const FALLBACK_ADMIN = { id: 7, name: 'عبد الرحمن عبد المهدي', role: 'site_admin', pin: '9999', is_super_admin: true };
+const FULL_FLOORS = ['الطابق الأول','الطابق الثاني','الطابق الثالث','الطابق الرابع','الطابق الخامس','الملحق','البدروم'];
+
+let state = { me:null, records:[], reqs:[], staffList:[], settings:{floors: FULL_FLOORS}, drafts:{}, expanded:{}, photoTarget:null, hourlyTimer:null, hourlyDueAt:0 };
+const $ = id => document.getElementById(id);
+const esc = s => (s||'').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg, type='') { const el=$('toast'); el.textContent=msg; el.className='toast show '+type; clearTimeout(el._tm); el._tm=setTimeout(()=>el.className='toast '+type,2600); }
+
+async function rest(path, method='GET', body=null) {
+  const opts = { method, headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, opts);
+  const text = await res.text();
+  if (!res.ok) throw new Error(text);
+  return text ? JSON.parse(text) : null;
+}
+async function rpcCall(fn, args) {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY },
+      body: JSON.stringify(args || {})
+    });
+    const text = await res.text();
+    if (!res.ok) return { data: null, error: text };
+    return { data: text ? JSON.parse(text) : null, error: null };
+  } catch(e) { return { data: null, error: e.message }; }
+}
+async function uploadPhoto(file, folder) {
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+  const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2,8)}.${ext}`;
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/efs-media/${path}`, {
+    method: 'POST',
+    headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': file.type || 'image/jpeg', 'x-upsert': 'true' },
+    body: file
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return `${SUPABASE_URL}/storage/v1/object/public/efs-media/${path}`;
+}
+
+const isAdmin = () => !!(state.me && (state.me.is_super_admin || state.me.role === 'site_admin'));
+const isOps = () => !!(state.me && state.me.role === 'ops_manager');
+const canManage = () => isAdmin() || isOps();
+const isAhmedAshour = () => !!(state.me && (state.me.name||'').includes('احمد عاشور'));
+const canExportPdf = () => !!(state.me && (state.me.is_super_admin || state.me.role === 'site_admin' || state.me.role === 'ops_manager' || (state.me.name||'').includes('احمد عاشور')));
+const isPendingEvening = r => r && (r.slot === 'handover' || r.status === 'pending_evening');
+const isDoneRecord = r => r && !isPendingEvening(r) && r.kind !== 'تسليم' && r.kind !== 'Handover' && r.slot !== 'handover_note';
+
+async function loadStaffDirect() {
+  try { const rows = await rest('staff?select=id,name,role,is_active,is_super_admin,floors,pin&order=id.asc'); if (Array.isArray(rows) && rows.length) return rows; } catch(e) {}
+  return [...FALLBACK_STAFF, FALLBACK_ADMIN];
+}
+
+async function loadStaffList() {
+  const sel = $('staffSelect');
+  sel.innerHTML = `<option value="">جاري التحميل...</option>`;
+  const list = await loadStaffDirect();
+  sel.innerHTML = `<option value="">اختر اسمك</option>`;
+  state.staffList = list.filter(s => s.is_active !== false && s.is_super_admin !== true);
+  state.staffList.forEach(s => { const o=document.createElement('option'); o.value=s.id; o.textContent=s.name; sel.appendChild(o); });
+}
+
+async function login() {
+  const id = $('staffSelect').value, pin = $('pinInput').value.trim(), errEl = $('loginErr');
+  errEl.classList.add('hidden');
+  if (!id) { errEl.textContent='اختر اسمك'; errEl.classList.remove('hidden'); return; }
+  if (!pin) { errEl.textContent='أدخل رقم PIN'; errEl.classList.remove('hidden'); return; }
+  let st = state.staffList.find(s => String(s.id) === String(id));
+  if (!st) { try { const rows = await rest(`staff?id=eq.${id}&select=*`); st = rows && rows[0]; } catch(e){} }
+  if (!st) { errEl.textContent='الموظف غير موجود'; errEl.classList.remove('hidden'); return; }
+  if (String(st.pin||'').trim() !== pin) { errEl.textContent='PIN غير صحيح'; errEl.classList.remove('hidden'); return; }
+  state.me = st; localStorage.setItem('efs_me_id', st.id);
+  $('pinInput').value = '';
+  await enterApp();
+}
+
+async function adminLogin() {
+  const pin = $('adminPinInput').value.trim(), errEl = $('loginErr');
+  errEl.classList.add('hidden');
+  if (!pin) { errEl.textContent='أدخل رقم PIN'; errEl.classList.remove('hidden'); return; }
+  let st = null;
+  try { const rows = await rest('staff?is_super_admin=eq.true&select=*'); st = (rows||[]).find(s => String(s.pin||'').trim() === pin); } catch(e){}
+  if (!st && String(FALLBACK_ADMIN.pin) === pin) st = FALLBACK_ADMIN;
+  if (!st) { errEl.textContent='PIN غير صحيح'; errEl.classList.remove('hidden'); return; }
+  state.me = st; localStorage.setItem('efs_me_id', st.id);
+  $('adminPinInput').value = '';
+  await enterApp();
+}
+
+async function enterApp() {
+  try { const rq = await rest('efs_requests?select=*,staff:staff_id(name)&order=created_at.desc'); state.reqs = (rq||[]).map(r => ({...r, staff_name: r.staff ? r.staff.name : ''})); } catch(e) { state.reqs = []; }
+  try { const st = await rest('efs_settings?id=eq.1'); if (st && st[0] && Array.isArray(st[0].floors) && st[0].floors.length) state.settings.floors = st[0].floors; else state.settings.floors = FULL_FLOORS; } catch(e) { state.settings.floors = FULL_FLOORS; }
+  state.staffList = (await loadStaffDirect()).filter(s => s.is_active !== false && s.is_super_admin !== true);
+  await loadPointsData();
+  $('loginScreen').classList.add('hidden');
+  $('appScreen').classList.remove('hidden');
+  $('rolePill').textContent = state.me.is_super_admin ? 'المدير الرئيسي' : ({site_admin:'المدير الرئيسي',ops_manager:'مدير العمليات',cleaner:'موظف نظافة',evening:'موظف مسائي',maintenance:'فني صيانة',staff:'موظف'}[state.me.role]||'موظف');
+  renderAll();
+  startHourlyTimer();
+}
+
+function logout() {
+  localStorage.removeItem('efs_me_id'); state.me=null;
+  if (state.hourlyTimer) clearInterval(state.hourlyTimer);
+  $('appScreen').classList.add('hidden'); $('loginScreen').classList.remove('hidden');
+  $('adminLoginBox').classList.add('hidden'); $('staffLoginBox').classList.remove('hidden');
+  loadStaffList();
+}
+
+function myFloors() {
+  const all = state.settings.floors || FULL_FLOORS;
+  if (canManage()) return all;
+  const assigned = (state.me && state.me.floors) ? state.me.floors : [];
+  if (!assigned.length) return all;
+  return all.filter(f => assigned.includes(f));
+}
+function getDraft(floor) { if (!state.drafts[floor]) state.drafts[floor] = { kind:'نظافة عامة', before:'', after:'', note:'' }; return state.drafts[floor]; }
+
+function renderAll() {
+  if (!state.me) return;
+  renderClean(); renderHandover(); renderReqs(); renderPoints(); renderTeam();
+  if ($('addStaffBtn')) $('addStaffBtn').style.display = isAdmin() ? 'flex' : 'none';
+  if ($('settingsCard')) $('settingsCard').style.display = isAdmin() ? 'block' : 'none';
+  if ($('newReqCard')) $('newReqCard').style.display = (canManage() && !isAhmedAshour()) ? 'block' : 'none';
+  if ($('pdfCard')) $('pdfCard').style.display = canExportPdf() ? 'block' : 'none';
+}
+
+/* ===== تذكير تشييك الحمامات كل نصف ساعة (7 صباحاً - 4 عصراً فقط) ===== */
+function isWithinCheckHours() {
+  const h = new Date().getHours();
+  return h >= 7 && h < 16; // من 7:00 حتى 15:59 (4 عصراً)
+}
+function startHourlyTimer() {
+  if (state.hourlyTimer) clearInterval(state.hourlyTimer);
+  const banner = $('hourlyBanner');
+  if (!banner) return;
+  const hasRestroom = (myFloors() || []).some(f => getDraft(f).kind === 'حمامات' || f.includes('حمام'));
+  const hasRestroomTask = (state.records || []).some(r => r.kind === 'حمامات');
+  const show = hasRestroom || hasRestroomTask || state.me.role === 'cleaner';
+  if (!show) { banner.classList.add('hidden'); return; }
+  updateHourlyVisibility();
+  state.hourlyTimer = setInterval(updateHourlyVisibility, 60000);
+}
+function updateHourlyVisibility() {
+  const banner = $('hourlyBanner');
+  if (!banner) return;
+  if (!isWithinCheckHours()) { banner.classList.add('hidden'); return; }
+  banner.classList.remove('hidden');
+  if (!state.hourlyDueAt || state.hourlyDueAt < Date.now()) {
+    const checks = JSON.parse(localStorage.getItem('efs_checks') || '[]');
+    const last = checks.length ? new Date(checks[0]).getTime() : 0;
+    state.hourlyDueAt = last ? last + 30*60*1000 : Date.now();
+  }
+  updateHourlyTimer();
+}
+function updateHourlyTimer() {
+  const banner = $('hourlyBanner'), el = $('hourlyTimer');
+  if (!banner || !el) return;
+  const diff = state.hourlyDueAt - Date.now();
+  if (diff <= 0) { banner.classList.add('due'); el.textContent='00:00'; $('hourlySub').textContent='حان وقت التشييك!'; }
+  else { banner.classList.remove('due'); const m=Math.floor(diff/60000), s=Math.floor((diff%60000)/1000); el.textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; }
+}
+$('hourlyCheckBtn').onclick = () => {
+  if (!isWithinCheckHours()) { toast('التشييك متاح فقط من 7 صباحاً حتى 4 عصراً','err'); return; }
+  const checks = JSON.parse(localStorage.getItem('efs_checks') || '[]');
+  checks.unshift(new Date().toISOString());
+  localStorage.setItem('efs_checks', JSON.stringify(checks));
+  state.hourlyDueAt = Date.now() + 30*60*1000;
+  toast('تم تسجيل التشييك ✅','ok');
+};
+
+function renderClean() {
+  const floors = myFloors();
+  const doneFloors = new Set(state.records.filter(isDoneRecord).map(r => r.floor));
+  $('statDone').textContent = floors.filter(f => doneFloors.has(f)).length;
+  $('statRemain').textContent = Math.max(0, floors.length - floors.filter(f => doneFloors.has(f)).length);
+  const cont = $('floorsContainer');
+  if (!floors.length) { cont.innerHTML = `<div class="empty">لا توجد طوابق مسندة إليك</div>`; return; }
+  cont.innerHTML = '';
+  floors.forEach(floor => {
+    const d = getDraft(floor);
+    const doneRecs = state.records.filter(r => r.floor === floor && isDoneRecord(r));
+    const pendingRecs = state.records.filter(r => r.floor === floor && isPendingEvening(r));
+    const completed = doneRecs.length > 0;
+    const pending = !completed && pendingRecs.length > 0;
+    const expanded = state.expanded[floor] !== false;
+    const kinds = ['نظافة عامة','حمامات','مكاتب','سلات','درج ومصعد'];
+    const card = document.createElement('div');
+    card.className = 'floor-card';
+    card.innerHTML = `
+      <div class="floor-head">
+        <div class="floor-title"><span>${esc(floor)}</span></div>
+        <button class="chev-btn" data-chev="${esc(floor)}">${expanded?'▲':'▼'}</button>
+      </div>
+      <div>${completed ? `<span class="badge-done">✓ تم التنظيف (${doneRecs.length})</span>` : pending ? `<span class="badge-prog">⏳ مرحّل للمسائي</span>` : `<span class="badge-need">! بحاجة للتنظيف</span>`}</div>
+      ${expanded ? `<div class="floor-body">
+        <div class="pill-row">${kinds.map(k=>`<button class="pill ${d.kind===k?'active':''}" data-kind="${esc(floor)}" data-val="${esc(k)}">${esc(k)}</button>`).join('')}</div>
+        <div class="photo-grid">
+          <div class="photo-box" data-photo="${esc(floor)}" data-which="before">${d.before?`<img src="${esc(d.before)}">`:'صورة قبل'}</div>
+          <div class="photo-box after" data-photo="${esc(floor)}" data-which="after">${d.after?`<img src="${esc(d.after)}">`:'صورة جاهز'}</div>
+        </div>
+        <input class="note-input" data-note="${esc(floor)}" placeholder="ملاحظة (اختياري)" value="${esc(d.note)}">
+        <div class="action-row"><button class="btn-lime" data-save="${esc(floor)}">حفظ العملية</button><button class="btn-navy" data-handover="${esc(floor)}">للمسائي ⏳</button></div>
+        ${pendingRecs.map(r=>`<div style="background:#FFF9E6;padding:8px;border-radius:10px;margin-top:6px"><b>⏳ ${esc(r.floor)} — ${esc(r.kind)}</b><button class="small-btn lime" style="margin-top:6px" data-complete="${esc(r.id)}">إكمال</button></div>`).join('')}
+      </div>` : ''}`;
+    cont.appendChild(card);
+  });
+  cont.querySelectorAll('[data-chev]').forEach(b=>b.onclick=()=>{ const f=b.dataset.chev; state.expanded[f]=state.expanded[f]===false?true:false; renderClean(); });
+  cont.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{ getDraft(b.dataset.kind).kind=b.dataset.val; renderClean(); if (b.dataset.val==='حمامات') startHourlyTimer(); });
+  cont.querySelectorAll('[data-note]').forEach(inp=>inp.oninput=()=>{ getDraft(inp.dataset.note).note=inp.value; });
+  cont.querySelectorAll('[data-photo]').forEach(box=>box.onclick=()=>pickPhoto({mode:'floor_'+box.dataset.which, floor:box.dataset.photo}));
+  cont.querySelectorAll('[data-save]').forEach(btn=>btn.onclick=()=>saveRecord(btn.dataset.save));
+  cont.querySelectorAll('[data-handover]').forEach(btn=>btn.onclick=()=>handoverRecord(btn.dataset.handover));
+  cont.querySelectorAll('[data-complete]').forEach(btn=>btn.onclick=()=>pickPhoto({mode:'complete_handover', recordId:btn.dataset.complete}));
+}
+
+const fileInput = document.createElement('input');
+fileInput.type='file'; fileInput.accept='image/*'; fileInput.style.display='none';
+document.body.appendChild(fileInput);
+function pickPhoto(target) { state.photoTarget=target; fileInput.value=''; fileInput.click(); }
+
+fileInput.onchange = async () => {
+  const file = fileInput.files && fileInput.files[0];
+  if (!file || !state.photoTarget) return;
+  const target = state.photoTarget;
+  toast('جاري رفع الصورة...');
+  try {
+    const url = await uploadPhoto(file, 'records');
+    if (target.mode === 'floor_before') { getDraft(target.floor).before = url; renderClean(); }
+    else if (target.mode === 'floor_after') { getDraft(target.floor).after = url; renderClean(); }
+    else if (target.mode === 'complete_handover') {
+      const { data:res, error:rerr } = await rpcCall('efs_complete_handover', { p_token:localStorage.getItem('efs_token')||'', p_record_id:target.recordId, p_after:url });
+      if (rerr || !res || !res.ok) { toast((res && res.error) || 'حدث خطأ','err'); return; }
+      toast('تم إكمال العملية ✅','ok'); await enterApp(); return;
+    }
+    toast('تم رفع الصورة','ok');
+  } catch(e) { toast((e && e.message) || 'حدث خطأ','err'); }
+};
+
+async function saveRecord(floor) {
+  const d = getDraft(floor);
+  if (!d.before || !d.after) { toast('أضف صورة قبل وصورة جاهز','err'); return; }
+  const { data, error } = await rpcCall('efs_save_record', { p_token:localStorage.getItem('efs_token')||'', p_floor:floor, p_kind:d.kind, p_slot:'done', p_before:d.before, p_after:d.after, p_note:d.note });
+  if (error || !data || !data.ok) { toast((data && data.error) || 'حدث خطأ','err'); return; }
+  state.drafts[floor] = { kind:'نظافة عامة', before:'', after:'', note:'' };
+  toast('تم الحفظ بنجاح','ok'); await enterApp();
+}
+
+async function handoverRecord(floor) {
+  const d = getDraft(floor);
+  if (!d.before) { toast('أضف صورة قبل الترحيل','err'); return; }
+  const { data, error } = await rpcCall('efs_handover_record', { p_token:localStorage.getItem('efs_token')||'', p_floor:floor, p_kind:d.kind, p_before:d.before, p_note:d.note });
+  if (error || !data || !data.ok) { toast((data && data.error) || 'حدث خطأ','err'); return; }
+  state.drafts[floor] = { kind:'نظافة عامة', before:'', after:'', note:'' };
+  toast('تم الترحيل للمسائي ⏳','ok'); await enterApp();
+}
+
+function renderHandover() {
+  const floors = myFloors();
+  const doneFloors = new Set(state.records.filter(isDoneRecord).map(r=>r.floor));
+  const remain = floors.filter(f=>!doneFloors.has(f));
+  $('handoverRemainList').innerHTML = remain.length ? remain.map(f=>`<span class="badge-need" style="margin:4px">${esc(f)}</span>`).join(' ') : `<div class="empty">لا يوجد طوابق متبقية ✅</div>`;
+  const pendings = state.records.filter(isPendingEvening);
+  $('pendingHandoversList').innerHTML = pendings.length ? pendings.map(r=>`<div class="handover-item"><b>${esc(r.floor)} — ${esc(r.kind)}</b><br><small>${esc(r.staff_name||'')}</small><br><button class="btn-lime" style="height:40px;font-size:13px;margin-top:6px" data-complete="${esc(r.id)}">إكمال (صورة جاهز)</button></div>`).join('') : `<div class="empty">لا توجد عمليات مرحلة</div>`;
+  $('pendingHandoversList').querySelectorAll('[data-complete]').forEach(btn=>{ btn.onclick = () => pickPhoto({mode:'complete_handover', recordId:btn.dataset.complete}); });
+  const ops = state.records.filter(r => !isPendingEvening(r) && r.kind !== 'تسليم' && r.kind !== 'Handover');
+  $('todayOpsList').innerHTML = ops.length ? ops.map(r=>`<div class="rep-line" style="padding:8px 0;border-bottom:1px solid #F1F4F8"><div><b>${esc(r.floor)}</b> — ${esc(r.kind)}<br><small>${esc(r.staff_name||'')}</small></div></div>`).join('') : `<div class="empty">لا توجد عمليات</div>`;
+}
+
+$('saveHandoverBtn').onclick = async () => {
+  const note = $('handoverNoteInput').value.trim();
+  if (!note) { toast('اكتب ملاحظة','err'); return; }
+  const floor = myFloors()[0] || 'عام';
+  const { data, error } = await rpcCall('efs_save_record', { p_token:localStorage.getItem('efs_token')||'', p_floor:floor, p_kind:'تسليم', p_slot:'handover_note', p_before:'handover', p_after:'handover', p_note:note });
+  if (error || !data || !data.ok) { toast((data && data.error) || 'حدث خطأ','err'); return; }
+  $('handoverNoteInput').value=''; toast('تم حفظ الملاحظة','ok'); await enterApp();
+};
+
+function renderReqs() {
+  const sel = $('reqFloor'), floors = state.settings.floors || FULL_FLOORS;
+  sel.innerHTML = floors.map(f=>`<option value="${esc(f)}">${esc(f)}</option>`).join('');
+  const cont = $('reqsList');
+  cont.innerHTML = state.reqs.length ? state.reqs.map(q=>`
+    <div class="req-card">
+      <div class="req-top"><b>${esc(q.floor)}</b><span class="${q.status==='done'?'badge-fixed':q.status==='in_progress'?'badge-prog2':'badge-open'}">${q.status==='done'?'تم الإصلاح':q.status==='in_progress'?'قيد المعالجة':'جديد'}</span></div>
+      <div style="margin:7px 0;font-size:13.5px;font-weight:700">${esc(q.problem)}</div>
+      <div style="font-size:11.5px;color:#6B7A90">${esc(q.staff_name||'')} · ${(q.created_at||'').slice(0,10)}</div>
+    </div>
+  `).join('') : `<div class="empty">لا توجد طلبات صيانة</div>`;
+}
+
+$('createReqBtn').onclick = async () => {
+  if (!canManage() || isAhmedAshour()) { toast('غير مصرح','err'); return; }
+  const floor = $('reqFloor').value, problem = $('reqProblem').value.trim();
+  if (!floor || !problem) { toast('اكتب وصف المشكلة','err'); return; }
+  const { data, error } = await rpcCall('efs_create_req', { p_token:localStorage.getItem('efs_token')||'', p_floor:floor, p_problem:problem, p_image:'' });
+  if (error || !data || !data.ok) { toast((data && data.error) || 'حدث خطأ','err'); return; }
+  $('reqProblem').value=''; toast('تم إرسال طلب الصيانة','ok'); await enterApp();
+};
+
+/* النقاط */
+function isWeekend(dateStr) { const d = new Date(dateStr); const day = d.getDay(); return day === 5 || day === 6; }
+function monthRange() { const now = new Date(); return { start: new Date(now.getFullYear(), now.getMonth(), 1), end: new Date(now.getFullYear(), now.getMonth()+1, 0) }; }
+function countWorkingDays(start, end) { let count = 0; for (let d=new Date(start); d<=end; d.setDate(d.getDate()+1)) { const day=d.getDay(); if (day!==5 && day!==6) count++; } return count; }
+async function loadPointsData() {
+  try {
+    const { start, end } = monthRange();
+    const from = start.toISOString().slice(0,10), to = end.toISOString().slice(0,10);
+    const data = await rest(`efs_records?select=*&created_at=gte.${from}&created_at=lte.${to}T23:59:59`);
+    state.records = data || [];
+  } catch(e) { state.records = []; }
+}
+function calcPointsForAll() {
+  const { start, end } = monthRange();
+  const workDays = countWorkingDays(start, end);
+  const totalPossible = workDays;
+  const recs = state.records || [];
+  return state.staffList.map(s => {
+    const myRecs = recs.filter(r => r.staff_id === s.id && isDoneRecord(r));
+    const workingDone = myRecs.filter(r => !isWeekend(r.created_at)).length;
+    const pct = totalPossible > 0 ? Math.round((workingDone / totalPossible) * 100) : 0;
+    const pts = Math.max(0, Math.min(100, pct));
+    return { ...s, done_tasks: workingDone, total_possible: totalPossible, points: pts };
+  }).sort((a,b) => b.points - a.points);
+}
+function renderPoints() {
+  const hero = $('pointsHero'), card = $('pointsListCard');
+  if (!hero || !card) return;
+  const points = calcPointsForAll();
+  const mine = points.find(p => p.id === state.me.id) || { points:0, done_tasks:0, total_possible:0 };
+  const pct = mine.points;
+  hero.innerHTML = `<div class="points-hero"><div class="lbl">نقاط الشهر الحالي</div><div class="big">${pct}</div><div class="of">من 100</div><div class="points-bar"><i style="width:${pct}%"></i></div><div style="display:flex;justify-content:space-around;margin-top:14px;font-size:11.5px;font-weight:800"><div>المنجزة: ${mine.done_tasks}</div><div>المطلوب: ${mine.total_possible}</div></div></div>`;
+  const showAll = canManage();
+  const list = showAll ? points : (mine ? [mine] : []);
+  card.innerHTML = `<h3>${showAll ? 'نقاط الجميع' : 'نقاطي'}</h3>` + (list.length ? list.map((p,i)=>`<div class="point-row"><div class="rank">${i+1}</div><div class="nm">${esc(p.name)}<small style="display:block;font-size:11px;color:#6B7A90">${p.done_tasks}/${p.total_possible} المنجزة</small></div><div class="pts">${p.points}<small style="font-size:11px;color:#6B7A90">/100</small></div></div>`).join('') : `<div class="empty">لا توجد بيانات</div>`);
+}
+$('refreshPointsBtn').onclick = async () => { await loadPointsData(); renderPoints(); };
+
+/* PDF */
+function buildPdfReport() {
+  if (!canExportPdf()) { toast('غير مصرح','err'); return; }
+  const points = calcPointsForAll();
+  const recs = state.records || [];
+  const { start } = monthRange();
+  $('printMonth').textContent = start.toLocaleDateString('ar-EG', { year:'numeric', month:'long' });
+  let html = '';
+  points.forEach(p => {
+    const myRecs = recs.filter(r => r.staff_id === p.id && isDoneRecord(r));
+    html += `<div class="emp-block"><h2>${esc(p.name)} <span class="pts-badge">${p.points}/100 نقطة</span></h2><div style="font-size:12px;color:#555;margin-bottom:8px">المنجزة: ${p.done_tasks} من ${p.total_possible} يوم عمل</div>${myRecs.length ? myRecs.slice(0,50).map(r=>`<div class="task-line">• ${esc(r.floor)} — ${esc(r.kind)} ${r.note?'('+esc(r.note)+')':''} — ${(r.created_at||'').slice(0,10)}</div>`).join('') : '<div class="task-line" style="color:#999">لا توجد مهام منجزة</div>'}</div>`;
+  });
+  $('printBody').innerHTML = html;
+  $('reportPrint').classList.add('show');
+}
+$('pdfReportBtn').onclick = buildPdfReport;
+$('closePrintBtn').onclick = () => $('reportPrint').classList.remove('show');
+
+/* ===== الفريق: تعديل PIN (للمدير الرئيسي فقط) + الطوابق/التعطيل (للمدير الرئيسي ومدير العمليات) ===== */
+function renderTeam() {
+  const cont = $('teamList');
+  if (!state.staffList.length) { cont.innerHTML = `<div class="empty">لا يوجد موظفين</div>`; return; }
+  cont.innerHTML = `<div class="panel-card">` + state.staffList.map(s=>`
+    <div class="staff-row">
+      <div class="staff-info">
+        <b>${esc(s.name)} ${!s.is_active?`<span style="color:#D93025">(موقوف)</span>`:''}</b>
+        <span>${({site_admin:'المدير الرئيسي',ops_manager:'مدير العمليات',cleaner:'موظف نظافة',evening:'موظف مسائي',maintenance:'فني صيانة',staff:'موظف'}[s.role]||'موظف')}</span>
+        <div class="chips">${(s.floors||[]).map(f=>`<span class="chip">${esc(f)}</span>`).join('')}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px">
+        ${isAdmin() && s.id !== state.me.id ? `<button class="small-btn lime" data-pin="${s.id}">تغيير PIN</button>` : ''}
+        ${canManage() && s.id !== state.me.id ? `<button class="small-btn" data-floors="${s.id}">تعديل الطوابق</button>` : ''}
+        ${canManage() && s.id !== state.me.id ? `<button class="small-btn ${s.is_active?'red':''}" data-togglestaff="${s.id}" data-active="${s.is_active}">${s.is_active?'إيقاف عمل':'تفعيل'}</button>` : ''}
+      </div>
+    </div>`).join('') + `</div>`;
+
+  // تغيير PIN (للمدير الرئيسي فقط)
+  cont.querySelectorAll('[data-pin]').forEach(b => b.onclick = () => {
+    if (!isAdmin()) { toast('غير مصرح','err'); return; }
+    const s = state.staffList.find(x => x.id == b.dataset.pin);
+    if (!s) return;
+    const newPin = prompt(`أدخل رقم PIN الجديد للموظف ${s.name}:`);
+    if (newPin === null) return;
+    if (!newPin.trim() || newPin.trim().length < 4) { toast('PIN يجب أن يكون 4 خانات على الأقل','err'); return; }
+    updateStaffPin(s.id, newPin.trim());
+  });
+
+  // تعديل الطوابق (للمدير الرئيسي ومدير العمليات)
+  cont.querySelectorAll('[data-floors]').forEach(b => b.onclick = () => {
+    if (!canManage()) { toast('غير مصرح','err'); return; }
+    const s = state.staffList.find(x => x.id == b.dataset.floors);
+    if (!s) return;
+    openFloorsModal(s);
+  });
+
+  // تعطيل/تفعيل (للمدير الرئيسي ومدير العمليات)
+  cont.querySelectorAll('[data-togglestaff]').forEach(b => b.onclick = async () => {
+    if (!canManage()) { toast('غير مصرح','err'); return; }
+    const s = state.staffList.find(x => x.id == b.dataset.togglestaff);
+    if (!s) return;
+    const active = !(b.dataset.active === 'true');
+    try {
+      await rest(`staff?id=eq.${s.id}`, 'PATCH', { is_active: active });
+      toast(active ? 'تم تفعيل الموظف' : 'تم إيقاف عمل الموظف', 'ok');
+      await enterApp();
+    } catch(e) { toast('حدث خطأ في الاتصال','err'); }
+  });
+
+  if (isAdmin()) $('floorsInput').value = (state.settings.floors || FULL_FLOORS).join('\n');
+}
+
+async function updateStaffPin(id, newPin) {
+  try {
+    await rest(`staff?id=eq.${id}`, 'PATCH', { pin: newPin });
+    toast('تم تحديث PIN بنجاح','ok');
+    await enterApp();
+  } catch(e) { toast('حدث خطأ','err'); }
+}
+
+function openFloorsModal(staff) {
+  const allFloors = state.settings.floors || FULL_FLOORS;
+  const selected = new Set(staff.floors || []);
+  const mb = $('modalBack'), box = $('modalBox');
+  box.innerHTML = `
+    <h2>تعديل طوابق ${esc(staff.name)}</h2>
+    <div class="form-row">
+      <label>اختر الطوابق المسندة لهذا الموظف</label>
+      <div class="chips" id="floorsChips">${allFloors.map(f=>`<span class="chip ${selected.has(f)?'sel':''}" data-f="${esc(f)}">${esc(f)}</span>`).join('')}</div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:10px">
+      <button class="btn-lime" style="height:48px;font-size:15px" id="floorsSave">حفظ</button>
+      <button class="small-btn" style="height:48px;padding:0 18px;background:#EEF2F7;color:var(--navy)" id="floorsCancel">إلغاء</button>
+    </div>`;
+  mb.classList.remove('hidden');
+  box.querySelectorAll('#floorsChips .chip').forEach(c => c.onclick = () => c.classList.toggle('sel'));
+  $('floorsCancel').onclick = () => mb.classList.add('hidden');
+  $('floorsSave').onclick = async () => {
+    const chosen = Array.from(box.querySelectorAll('#floorsChips .chip.sel')).map(c => c.dataset.f);
+    try {
+      await rest(`staff?id=eq.${staff.id}`, 'PATCH', { floors: chosen });
+      mb.classList.add('hidden');
+      toast('تم حفظ طوابق الموظف','ok');
+      await enterApp();
+    } catch(e) { toast('حدث خطأ','err'); }
+  };
+}
+
+$('manageTeamBtn').onclick = () => switchTab('team');
+
+function switchTab(tab) {
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  ['clean','handover','reqs','points','team'].forEach(x=>$('tab-'+x).classList.toggle('hidden', x!==tab));
+  renderAll();
+}
+document.querySelectorAll('.nav-item').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+
+$('loginBtn').onclick = login;
+$('adminLoginBtn').onclick = adminLogin;
+$('logoutBtn').onclick = logout;
+$('backStaffBtn').onclick = () => { $('adminLoginBox').classList.add('hidden'); $('staffLoginBox').classList.remove('hidden'); };
+
+let logoTaps = 0, logoTimer = null;
+$('logoTrigger').addEventListener('click', (e) => {
+  e.preventDefault(); e.stopPropagation();
+  logoTaps++; clearTimeout(logoTimer);
+  logoTimer = setTimeout(()=>{logoTaps=0;}, 4000);
+  if (logoTaps >= 5) { $('staffLoginBox').classList.add('hidden'); $('adminLoginBox').classList.remove('hidden'); $('adminPinInput').focus(); logoTaps=0; }
+});
+
+/* بدء التشغيل */
+loadStaffList();
+const savedId = localStorage.getItem('efs_me_id');
+if (savedId) {
+  rest(`staff?id=eq.${savedId}&select=*`).then(rows => {
+    if (rows && rows[0]) { state.me = rows[0]; enterApp(); }
+    else localStorage.removeItem('efs_me_id');
+  }).catch(()=>{ localStorage.removeItem('efs_me_id'); });
+}
+</script>
+</body>
+</html>
